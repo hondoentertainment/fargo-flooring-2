@@ -14,9 +14,7 @@ export default defineConfig({
   ],
   test: {
     environment: 'jsdom',
-    exclude: ['tests/**', 'node_modules/**'],
-    env: {
-      VITE_GEMINI_API_KEY: 'test-key'
-    }
+    include: ['{src,tests/api}/**/*.test.{js,jsx}'],
+    setupFiles: './src/test-setup.js',
   }
 })

@@ -1,16 +1,59 @@
-# React + Vite
+# Fargo Flooring
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Fill in one form and get three matching pieces for a flooring product: a letter-size flyer, a square social post and a tri-panel brochure. Live at [fargo-flooring-2.vercel.app](https://fargo-flooring-2.vercel.app).
 
-Currently, two official plugins are available:
+## What it does
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Live preview** of all three pieces, at true proportions, on desktop and phone.
+- **Export** one image, all three as a ZIP, or every saved product at once. Flyers print portrait and brochures landscape.
+- **Saved products** kept in your browser, photos included, with a backup file you can restore on another computer.
+- **Pre-export check** for sample contact details or photos left in place.
+- **Blank specifications are left off.** Nothing about a product is filled in for you.
+- **Optional:** accounts with a cloud portfolio, and AI drafts of the name and description.
 
-## React Compiler
+| Route | Page |
+|---|---|
+| `/` | Landing page |
+| `/generator` | Flyer, post and brochure maker |
+| `/dashboard` | Cloud portfolio (signed in) |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run it
 
-## Expanding the ESLint configuration
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+No keys are needed for the maker. Optional features are listed in [`.env.example`](.env.example) and stay hidden until configured. The AI and payment endpoints in `api/` are Vercel functions, so use `vercel dev` to run them locally.
+
+## Check it
+
+```bash
+npm run check      # lint, unit tests, build
+npm run test:e2e   # browser tests: real exports, print sizes, phone layout
+```
+
+Install the test browser once with `npx playwright install chromium`, or set `CHROMIUM_PATH` to one you have.
+
+## Layout
+
+```
+src/App.jsx          the maker: state, export and print
+src/components/      form, saved products, review dialog, the three designs, landing page
+src/lib/product.js   field limits, defaults, pre-export checks, file names
+src/lib/storage.js   drafts, saved products, backup files
+src/lib/export.js    PNG and ZIP output
+api/                 AI drafts, Stripe checkout
+supabase/            database tables and access rules
+```
+
+Designs are listed once in `src/lib/assets.js`; adding one there adds it to the menu, review and exports.
+
+## Known limits
+
+- Browser storage holds roughly 5 MB, about ten products with their own photos. The app says so when it is full.
+- The Pro plan is off by default: checkout exists, but nothing yet grants the plan after payment.
+
+## Deploying
+
+Vercel deploys the `main` branch. (`master` is an older copy.)

@@ -1,10 +1,6 @@
 import React, { useState } from 'react';
 import { X, Check } from 'lucide-react';
-import { loadStripe } from '@stripe/stripe-js';
 import './PricingModal.css';
-
-// Load Stripe with public key from env
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY || 'pk_test_placeholder');
 
 export default function PricingModal({ isOpen, onClose }) {
   const [loading, setLoading] = useState(false);
@@ -20,14 +16,13 @@ export default function PricingModal({ isOpen, onClose }) {
         body: JSON.stringify({ tier })
       });
       
-      const { sessionId, error } = await response.json();
+      const { url, error } = await response.json();
       if (error) throw new Error(error);
 
-      const stripe = await stripePromise;
-      await stripe.redirectToCheckout({ sessionId });
+      window.location.assign(url);
     } catch (error) {
       console.error('Error redirecting to checkout:', error);
-      alert('Failed to initiate checkout. Check console for details.');
+      alert('Checkout could not be started. Please try again.');
     } finally {
       setLoading(false);
     }

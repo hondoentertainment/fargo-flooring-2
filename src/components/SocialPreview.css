@@ -4,25 +4,12 @@
   background: #0d1117;
   color: white;
   font-family: inherit;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transform-origin: top center;
 }
 
-/* Scaling logic for the preview panel */
-.preview-panel .social-document {
-  transform: scale(0.35);
-  margin-bottom: -702px; /* Offset the scale height reduction manually for simple layout */
-}
-
-.app-fullscreen .preview-panel .social-document {
-  transform: scale(0.75);
-  margin-bottom: -270px;
-  margin-top: 4rem;
-}
 
 .social-hero {
   flex: 1;
@@ -34,7 +21,6 @@
 .social-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
 .social-gradient-overlay {
@@ -59,10 +45,9 @@
   z-index: 10;
 }
 
-.social-floating-swatch img {
+.social-floating-swatch .photo {
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
 .social-content {

@@ -1,16 +1,17 @@
-import React from 'react';
+import Photo from './Photo';
+import PartnerMark from './PartnerMark';
 import './SocialPreview.css';
 
 const SocialPreview = ({ formData }) => {
   return (
     <div className="social-document" id="social-node">
       <div className="social-hero">
-        <img src={formData.heroImage || "/interior.png"} alt="Interior Showroom" className="social-img" />
+        <Photo src={formData.heroImage} label="Room with this floor" className="social-img" />
         <div className="social-gradient-overlay" />
       </div>
 
       <div className="social-floating-swatch">
-        <img src={formData.swatchImage || "/swatch.png"} alt="Flooring Swatch" />
+        <Photo src={formData.swatchImage} label="Flooring swatch" />
       </div>
 
       <div className="social-content">
@@ -21,9 +22,7 @@ const SocialPreview = ({ formData }) => {
         
         <div className="social-footer">
           <div className="social-partner">
-            {formData.partnerLogo && (
-              <img src={formData.partnerLogo} alt={`${formData.partnerName || 'Partner'} Logo`} className="partner-logo" style={{ maxHeight: '60px', maxWidth: '120px', objectFit: 'contain', marginBottom: '10px' }} />
-            )}
+            <PartnerMark formData={formData} maxHeight="60px" maxWidth="120px" />
             <span className="partner-name">{formData.partnerName}</span>
             <span className="partner-contact">{formData.partnerContact}</span>
           </div>

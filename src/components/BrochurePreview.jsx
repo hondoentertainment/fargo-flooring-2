@@ -1,4 +1,6 @@
-import React from 'react';
+import Photo from './Photo';
+import PartnerMark from './PartnerMark';
+import { specRows } from '../lib/product';
 import './BrochurePreview.css';
 
 const BrochurePreview = ({ formData }) => {
@@ -17,9 +19,9 @@ const BrochurePreview = ({ formData }) => {
       {/* Panel 2: Visuals */}
       <div className="brochure-panel panel-center">
         <div className="brochure-hero-container">
-          <img src={formData.heroImage || "/interior.png"} alt="Interior Showroom" className="brochure-hero-img" />
+          <Photo src={formData.heroImage} label="Room with this floor" className="brochure-hero-img" />
           <div className="brochure-swatch-insert">
-            <img src={formData.swatchImage || "/swatch.png"} alt="Flooring Swatch" />
+            <Photo src={formData.swatchImage} label="Flooring swatch" />
           </div>
         </div>
       </div>
@@ -29,23 +31,16 @@ const BrochurePreview = ({ formData }) => {
         <div className="brochure-specs">
           <h3>Specifications</h3>
           <ul>
-            <li><strong>Dimensions:</strong> {formData.dimensions}</li>
-            <li><strong>Warranty:</strong> {formData.warranty}</li>
-            <li><strong>Finish:</strong> Premium Aluminum Oxide</li>
-            <li><strong>Core:</strong> High-Density Form</li>
+            {specRows(formData).map(([name, value]) => (
+              <li key={name}><strong>{name}:</strong> {value}</li>
+            ))}
           </ul>
         </div>
 
         <div className="brochure-footer-spacer" />
 
         <div className="brochure-partner">
-          {formData.partnerLogo ? (
-            <img src={formData.partnerLogo} alt={`${formData.partnerName || 'Partner'} Logo`} className="partner-logo" style={{ maxHeight: '100px', maxWidth: '180px', objectFit: 'contain' }} />
-          ) : (
-            <div className="certified-badge">
-              Certified Installer
-            </div>
-          )}
+          <PartnerMark formData={formData} maxHeight="100px" maxWidth="180px" />
           <div className="partner-details">
             <h2>{formData.partnerName}</h2>
             <p>{formData.partnerContact}</p>
