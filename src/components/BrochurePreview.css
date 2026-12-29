@@ -4,25 +4,11 @@
   background: white;
   color: #1a1a1a;
   font-family: inherit;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
   position: relative;
   overflow: hidden;
   display: flex;
-  transform-origin: top left;
 }
 
-.preview-panel .brochure-document {
-  transform: scale(0.4);
-  margin-bottom: -490px; /* Offset the scale height reduction manually for simple layout */
-  margin-right: -634px; /* Offset width */
-}
-
-.app-fullscreen .preview-panel .brochure-document {
-  transform: scale(0.85);
-  margin-bottom: -120px;
-  margin-right: -150px;
-  margin-top: 4rem;
-}
 
 /* 3 Equal Panels */
 .brochure-panel {
@@ -89,7 +75,6 @@
 .brochure-hero-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
 .brochure-swatch-insert {
@@ -104,10 +89,9 @@
   box-shadow: 0 10px 30px rgba(0,0,0,0.3);
 }
 
-.brochure-swatch-insert img {
+.brochure-swatch-insert .photo {
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
 /* --- Panel 3: Specs & Contact --- */
@@ -189,28 +173,9 @@
   font-weight: 500;
 }
 
-/* Print Specific Rules */
+/* Fold lines are a screen guide only. */
 @media print {
-  @page {
-    size: landscape;
-    margin: 0;
-  }
-
-  body {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-
-  .brochure-document {
-    transform: none !important;
-    box-shadow: none !important;
-    width: 100% !important;
-    height: 100% !important;
-    margin: 0 !important;
-    page-break-after: avoid;
-  }
-  
   .panel-left, .panel-center {
-    border-right: none; /* Hide fold lines on print, as folds are physical */
+    border-right: none;
   }
 }

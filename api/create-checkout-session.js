@@ -5,7 +5,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { tier } = req.body;
+  const { tier } = req.body ?? {};
   
   if (tier !== 'pro') {
     return res.status(400).json({ error: 'Invalid tier selected' });
@@ -14,9 +14,7 @@ export default async function handler(req, res) {
   const stripeKey = process.env.STRIPE_SECRET_KEY;
   
   if (!stripeKey || stripeKey === 'placeholder-secret-key') {
-    // If the user hasn't set up Stripe yet, return a mock success
-    console.warn("Stripe key not configured. Bypassing checkout for development.");
-    return res.status(200).json({ error: 'Stripe is not configured yet. This is a placeholder response.' });
+    return res.status(503).json({ error: 'Payments are not set up yet.' });
   }
 
   const stripe = new Stripe(stripeKey);
@@ -45,7 +43,7 @@ export default async function handler(req, res) {
       cancel_url: `${req.headers.origin}/generator?canceled=true`,
     });
 
-    res.status(200).json({ sessionId: session.id });
+    res.status(200).json({ url: session.url });
   } catch (error) {
     console.error("Stripe Error:", error);
     res.status(500).json({ error: 'Failed to create checkout session' });
