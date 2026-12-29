@@ -33,6 +33,16 @@ export function loadLibrary() {
   const saved = read(LIBRARY_KEY);
   return Array.isArray(saved) ? saved.map(normalizeEntry) : [];
 }
+
+/** Call `onChange` when another tab changes the saved products. Returns the cleanup. */
+export function watchLibrary(onChange) {
+  const listener = ({ key }) => {
+    if (key === LIBRARY_KEY || key === null) onChange();
+  };
+  window.addEventListener('storage', listener);
+  return () => window.removeEventListener('storage', listener);
+}
+
 export const saveLibrary = (entries) => write(LIBRARY_KEY, entries);
 
 export const serializeLibrary = (entries) =>

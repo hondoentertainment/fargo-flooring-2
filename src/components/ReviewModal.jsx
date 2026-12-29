@@ -4,7 +4,7 @@ import ScaledPreview from './ScaledPreview';
 import { ASSETS } from '../lib/assets';
 import { findIssues } from '../lib/product';
 
-export default function ReviewModal({ product, isExporting, onClose, onConfirm }) {
+export default function ReviewModal({ product, isExporting, onClose, onConfirm, error }) {
   const dialogRef = useRef(null);
   const issues = findIssues(product);
 
@@ -39,6 +39,7 @@ export default function ReviewModal({ product, isExporting, onClose, onConfirm }
         </div>
       </div>
       <div className="review-footer">
+        {error && <p className="review-error" role="alert">{error}</p>}
         <button type="button" className="btn btn-outline" onClick={onClose} disabled={isExporting}>Cancel</button>
         <button type="button" className="btn btn-primary" onClick={onConfirm} disabled={isExporting}>
           <Archive size={18} /> {isExporting ? 'Packaging ZIP...' : 'Confirm & Export All'}
