@@ -19,7 +19,13 @@ export async function fileToDataUrl(file, { keepAlpha = false } = {}) {
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(width * scale));
     canvas.height = Math.max(1, Math.round(height * scale));
-    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    const context = canvas.getContext('2d');
+    if (!keepAlpha) {
+      // JPEG has no transparency and would turn clear areas black. The sheets are white.
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    context.drawImage(img, 0, 0, canvas.width, canvas.height);
     return keepAlpha ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.85);
   } catch {
     throw new Error('That image could not be read. Try a JPG or PNG.');

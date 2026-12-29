@@ -19,7 +19,7 @@ import { downloadBlob, renderNode, zipFiles } from './lib/export';
 import { fileToDataUrl } from './lib/images';
 import { DEFAULT_DATA, DEFAULT_IMAGES, LIMITS, slugify, uniqueSlugs } from './lib/product';
 import {
-  loadDraft, loadLibrary, mergeLibrary, parseLibrary, saveDraft, saveLibrary, serializeLibrary,
+  loadDraft, loadLibrary, mergeLibrary, parseLibrary, saveDraft, saveLibrary, serializeLibrary, watchLibrary,
 } from './lib/storage';
 import './App.css';
 
@@ -64,12 +64,19 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  useEffect(() => watchLibrary(() => setLibrary(loadLibrary())), []);
+
+  // Changes whenever another product is loaded into the editor, so a late AI draft can tell.
+  const editorRef = useRef(0);
+
   const updateProduct = (next) => {
     setProduct(next);
     if (!saveDraft(next)) notify(FULL, true);
   };
 
-  const commitLibrary = (entries) => {
+  /** `change` gets the list as it is stored now, which another tab may have altered. */
+  const commitLibrary = (change) => {
+    const entries = change(loadLibrary());
     if (!saveLibrary(entries)) {
       notify(FULL, true);
       return false;
@@ -93,9 +100,14 @@ export default function App() {
 
   const handleGenerate = async (name) => {
     setGeneratingField(name);
+    const editor = editorRef.current;
     try {
       const { heroImage: _hero, swatchImage: _swatch, partnerLogo: _logo, ...text } = product;
       const generated = (await generateFieldContent(name, text)).slice(0, LIMITS[name]);
+      if (editor !== editorRef.current) {
+        notify('The AI draft was dropped because you switched products.');
+        return;
+      }
       setProduct((prev) => {
         const next = { ...prev, [name]: generated };
         saveDraft(next);
@@ -124,7 +136,7 @@ export default function App() {
 
   const saveAsNew = () => {
     const id = crypto.randomUUID();
-    if (commitLibrary([...library, { id, product }])) {
+    if (commitLibrary((saved) => [...saved, { id, product }])) {
       setActiveId(id);
       notify('Product saved.');
     }
@@ -132,7 +144,8 @@ export default function App() {
 
   const handleSave = () => {
     if (!activeId) return saveAsNew();
-    if (commitLibrary(library.map((entry) => (entry.id === activeId ? { id: activeId, product } : entry)))) {
+    // mergeLibrary puts it back if another tab deleted it: the user has just asked to keep it.
+    if (commitLibrary((saved) => mergeLibrary(saved, [{ id: activeId, product }]))) {
       notify('Changes saved.');
     }
   };
@@ -143,6 +156,7 @@ export default function App() {
     const baseline = open ? open.product : DEFAULT_DATA;
     const isDirty = JSON.stringify(product) !== JSON.stringify(baseline);
     if (isDirty && !window.confirm('Open this product? Unsaved edits to the current one will be lost.')) return;
+    editorRef.current += 1;
     updateProduct(saved.product);
     setActiveId(id);
   };
@@ -150,11 +164,12 @@ export default function App() {
   const handleDelete = (id) => {
     const { product: target } = library.find((entry) => entry.id === id);
     if (!window.confirm(`Delete "${target.productName || 'Untitled product'}" from saved products?`)) return;
-    if (commitLibrary(library.filter((entry) => entry.id !== id)) && id === activeId) setActiveId(null);
+    if (commitLibrary((saved) => saved.filter((entry) => entry.id !== id)) && id === activeId) setActiveId(null);
   };
 
   const handleReset = () => {
     if (!window.confirm('Reset all form fields? Saved products are not affected.')) return;
+    editorRef.current += 1;
     updateProduct(DEFAULT_DATA);
     setActiveId(null);
   };
@@ -162,7 +177,7 @@ export default function App() {
   const handleRestore = async (file) => {
     try {
       const incoming = parseLibrary(await file.text());
-      if (commitLibrary(mergeLibrary(library, incoming))) {
+      if (commitLibrary((saved) => mergeLibrary(saved, incoming))) {
         notify(`${incoming.length} product${incoming.length === 1 ? '' : 's'} restored.`);
       }
     } catch (error) {
@@ -189,9 +204,11 @@ export default function App() {
     try {
       await work();
       notify(doneText);
+      return true;
     } catch (error) {
       console.error('Export failed', error);
       notify('The export failed. Try again, or use a smaller photo.', true);
+      return false;
     } finally {
       setStageProduct(null);
       setIsExporting(false);
@@ -206,12 +223,12 @@ export default function App() {
     }, 'Image downloaded.');
 
   const exportCurrent = async () => {
-    await runExport(async () => {
+    const exported = await runExport(async () => {
       const slug = slugify(product.productName);
       const files = await renderProducts([{ product, prefix: `${slug}-` }], Object.keys(ASSETS));
       downloadBlob(await zipFiles(files), `${slug}.zip`);
     }, 'ZIP file downloaded.');
-    setShowReview(false);
+    if (exported) setShowReview(false);
   };
 
   const exportLibrary = () =>

@@ -6,6 +6,13 @@ describe('normalizeProduct', () => {
     expect(normalizeProduct(null)).toEqual(DEFAULT_DATA);
     expect(normalizeProduct({ price: 5 }).price).toBe(DEFAULT_DATA.price);
   });
+  it('does not add the sample finish to a product saved before that field existed', () => {
+    expect(normalizeProduct({ productName: 'Slate' })).toMatchObject({ finish: '', core: '', badge: '' });
+  });
+  it('refuses an image value that could break out of its CSS address', () => {
+    const heroImage = 'data:image/png;base64,AA"), url("https://example.com/x';
+    expect(normalizeProduct({ heroImage }).heroImage).toBe(DEFAULT_DATA.heroImage);
+  });
   it('keeps a field the user cleared on purpose', () => {
     expect(normalizeProduct({ warranty: '' }).warranty).toBe('');
   });

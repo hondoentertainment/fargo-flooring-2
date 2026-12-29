@@ -43,6 +43,24 @@ test('keeps an uploaded photo after a reload', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Remove uploaded hero image' })).toBeVisible();
 });
 
+test('puts white behind a transparent photo', async ({ page }) => {
+  const clear = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=',
+    'base64',
+  );
+  await page.getByLabel('Hero Image').setInputFiles({ name: 'clear.png', mimeType: 'image/png', buffer: clear });
+  await expect(page.getByRole('button', { name: 'Remove uploaded hero image' })).toBeVisible();
+  const pixel = await page.evaluate(async () => {
+    const img = new Image();
+    img.src = JSON.parse(localStorage.getItem('fargo-form')).heroImage;
+    await img.decode();
+    const context = document.createElement('canvas').getContext('2d');
+    context.drawImage(img, 0, 0);
+    return [...context.getImageData(0, 0, 1, 1).data];
+  });
+  expect(pixel).toEqual([255, 255, 255, 255]);
+});
+
 test('prints the flyer on one portrait page and the brochure on one landscape page', async ({ page }) => {
   const box = async () => {
     const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1');
