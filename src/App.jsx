@@ -201,6 +201,7 @@ export default function App() {
 
   const runExport = async (work, doneText) => {
     setIsExporting(true);
+    setToast(null);
     try {
       await work();
       notify(doneText);
@@ -324,7 +325,7 @@ export default function App() {
                   <CloudUpload size={18} /> {isUploading ? 'Saving...' : 'Save to Portfolio'}
                 </button>
               )}
-              <button type="button" className="btn btn-primary" onClick={() => setShowReview(true)} disabled={isExporting}>
+              <button type="button" className="btn btn-primary" onClick={() => { setToast(null); setShowReview(true); }} disabled={isExporting}>
                 <Archive size={18} /> {isExporting ? 'Exporting...' : 'Export All (ZIP)'}
               </button>
             </div>
