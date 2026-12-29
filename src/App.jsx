@@ -333,10 +333,13 @@ export default function App() {
         </main>
 
         {showReview && (
-          <ReviewModal product={product} isExporting={isExporting} onClose={() => setShowReview(false)} onConfirm={exportCurrent} />
+          <ReviewModal product={product} isExporting={isExporting} onClose={() => setShowReview(false)} onConfirm={exportCurrent}
+            error={toast?.isError ? toast.text : ''}
+          />
         )}
         {BILLING_ENABLED && <PricingModal isOpen={showPricing} onClose={() => setShowPricing(false)} />}
-        {toast && (
+        {/* The review dialog covers the page, so it shows errors itself. */}
+        {toast && !(showReview && toast.isError) && (
           <div className={`toast-notification ${toast.isError ? 'toast-error' : ''}`} role={toast.isError ? 'alert' : 'status'}>
             {toast.text}
           </div>

@@ -112,6 +112,6 @@ it('keeps the review open when the export fails', async () => {
   renderApp();
   await user.click(screen.getByRole('button', { name: /Export All/ }));
   await user.click(screen.getByRole('button', { name: /Confirm/, hidden: true }));
-  expect(await screen.findByText(/export failed/)).toBeInTheDocument();
+  expect((await screen.findByText(/export failed/)).closest('dialog')).not.toBeNull();
   expect(screen.getByText(/still the sample email/)).toBeInTheDocument();
 });
