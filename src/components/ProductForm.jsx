@@ -1,5 +1,6 @@
 import { Loader2, Wand2 } from 'lucide-react';
 import { LIMITS } from '../lib/product';
+import { customerLink } from '../lib/share';
 
 const TEXT = [
   ['productName', 'Product Name'],
@@ -8,6 +9,7 @@ const TEXT = [
   ['warranty', 'Warranty'],
   ['finish', 'Finish'],
   ['core', 'Core'],
+  ['coverage', 'Square feet per box'],
   ['description', 'Description'],
 ];
 const PARTNER = [
@@ -74,7 +76,7 @@ function ImageField({ name, label, isCustom, onImage, onClearImage }) {
   );
 }
 
-export default function ProductForm({ product, onText, onImage, onClearImage, onGenerate, generatingField }) {
+export default function ProductForm({ product, onText, onImage, onClearImage, onGenerate, generatingField, onToggleCode, onCopyLink }) {
   const text = (fields) =>
     fields.map(([name, label]) => <TextField key={name} {...{ name, label, product, onText, onGenerate, generatingField }} />);
   const image = (name, label) => (
@@ -91,6 +93,16 @@ export default function ProductForm({ product, onText, onImage, onClearImage, on
       <hr />
       {text(PARTNER)}
       {image('partnerLogo', 'Custom Brand Logo')}
+      <hr />
+      <label className="check-row">
+        <input type="checkbox" checked={product.showCode} onChange={(e) => onToggleCode(e.target.checked)} />
+        QR code on the flyer and brochure
+      </label>
+      <p className="hint">Customers scan it, enter their room size, and see boxes and material cost. The details are inside the code, so print again if the price changes.</p>
+      <div className="code-actions">
+        <a className="btn btn-outline" href={customerLink(product)} target="_blank" rel="noreferrer">See the customer page</a>
+        <button type="button" className="btn btn-outline" onClick={() => onCopyLink(customerLink(product))}>Copy link</button>
+      </div>
     </section>
   );
 }

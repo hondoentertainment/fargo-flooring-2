@@ -1,4 +1,5 @@
 // Everything about a product sheet that does not need the DOM.
+import { boxCoverage, pricePerSqFt } from './quote';
 
 export const LIMITS = {
   productName: 40,
@@ -7,6 +8,7 @@ export const LIMITS = {
   warranty: 40,
   finish: 40,
   core: 40,
+  coverage: 16,
   description: 150,
   badge: 24,
   partnerName: 40,
@@ -26,11 +28,13 @@ export const DEFAULT_DATA = {
   warranty: '50-Year Residential Warranty',
   finish: 'Premium Aluminum Oxide',
   core: '',
+  coverage: '',
   description:
     'A beautiful, durable, and water-resistant flooring option perfect for active homes. Ideal for showcasing open floor plans.',
   badge: '',
   partnerName: 'Fargo Flooring Professionals',
   partnerContact: 'sales@fargoflooring.com | (555) 123-4567',
+  showCode: true,
   ...DEFAULT_IMAGES,
 };
 
@@ -39,7 +43,7 @@ const isImage = (value) =>
   typeof value === 'string' && (/^data:image\/[\w.+-]+(;[\w=.-]+)*,[\w+/=%.~-]*$/.test(value) || /^\/[\w.-]+$/.test(value));
 
 // Fields added after people had saved products. Older ones stay blank instead of taking the sample claim.
-const ADDED_LATER = ['finish', 'core', 'badge'];
+const ADDED_LATER = ['finish', 'core', 'coverage', 'badge'];
 
 /** Build a complete, safe product from anything read out of storage or a backup file. */
 export function normalizeProduct(raw) {
@@ -47,6 +51,8 @@ export function normalizeProduct(raw) {
   const product = { ...DEFAULT_DATA };
   if (TEXT_FIELDS.some((field) => typeof source[field] === 'string')) {
     for (const field of ADDED_LATER) product[field] = '';
+    // A printed code is new on their sheets too, so it waits to be switched on.
+    product.showCode = source.showCode === true;
   }
   for (const field of TEXT_FIELDS) {
     if (typeof source[field] === 'string') product[field] = source[field].slice(0, LIMITS[field]);
@@ -64,6 +70,7 @@ export function specRows(product) {
     ['Warranty', product.warranty],
     ['Finish', product.finish],
     ['Core', product.core],
+    ['Box covers', product.coverage && (boxCoverage(product.coverage) ? `${boxCoverage(product.coverage)} sq ft` : product.coverage)],
   ].filter(([, value]) => value && value.trim());
 }
 
@@ -72,6 +79,10 @@ export function findIssues(product) {
   const issues = [];
   if (!product.productName.trim()) issues.push('Product name is empty.');
   if (!product.price.trim()) issues.push('Price is empty.');
+  if (product.showCode && product.price.trim() && !pricePerSqFt(product.price))
+    issues.push('Write the price like "$4.99 / sq ft" so the QR code page can work out a total.');
+  if (product.showCode && product.coverage.trim() && !boxCoverage(product.coverage))
+    issues.push('Write the box coverage as a number of square feet, such as 23.5.');
   if (!product.partnerContact.trim()) issues.push('Contact info is empty.');
   else if (product.partnerContact === DEFAULT_DATA.partnerContact)
     issues.push('Contact info is still the sample email and phone number.');

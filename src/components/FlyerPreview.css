@@ -12,6 +12,7 @@
 
 
 .flyer-header {
+  flex-shrink: 0;
   background: #0d1117;
   color: white;
   padding: 2.5rem 3rem;
@@ -30,6 +31,7 @@
 }
 
 .flyer-price {
+  flex-shrink: 0;
   background: var(--accent-sapphire);
   padding: 0.75rem 1.5rem;
   border-radius: 8px;
@@ -41,7 +43,7 @@
   flex: 1;
   position: relative;
   background: #f4f4f4;
-  min-height: 400px;
+  min-height: 220px; /* gives way when the specs are long, so the footer stays on the sheet */
 }
 
 .hero-img {
@@ -67,16 +69,24 @@
 }
 
 .flyer-body {
+  min-height: 0;
+  overflow: hidden;
   padding: 4rem 3rem 2rem 3rem;
   display: flex;
   gap: 3rem;
 }
 
+.flyer-document, .brochure-document, .social-document {
+  overflow-wrap: anywhere; /* one very long word must not push the sheet wider */
+}
+
 .flyer-description {
+  min-width: 0;
   flex: 1.5;
 }
 
 .flyer-specs {
+  min-width: 0;
   flex: 1;
   background: #f8f9fa;
   padding: 1.5rem;
@@ -115,6 +125,7 @@
 }
 
 .flyer-footer {
+  flex-shrink: 0;
   margin-top: auto;
   background: #f0f6fc;
   padding: 2rem 3rem;

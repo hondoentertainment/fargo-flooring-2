@@ -303,6 +303,13 @@ export default function App() {
               onText={(name, value) => updateProduct({ ...product, [name]: value })}
               onImage={handleImage}
               onGenerate={handleGenerate}
+              onToggleCode={(showCode) => updateProduct({ ...product, showCode })}
+              onCopyLink={(link) =>
+                navigator.clipboard.writeText(link).then(
+                  () => notify('Customer link copied.'),
+                  () => notify('Copying is blocked here. Open the customer page and copy its address.', true),
+                )
+              }
               generatingField={generatingField}
               onClearImage={(name) => updateProduct({ ...product, [name]: DEFAULT_IMAGES[name] })}
             />
