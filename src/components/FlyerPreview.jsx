@@ -1,4 +1,5 @@
 import Photo from './Photo';
+import QuoteCode from './QuoteCode';
 import PartnerMark from './PartnerMark';
 import { specRows } from '../lib/product';
 import './FlyerPreview.css';
@@ -44,6 +45,7 @@ const FlyerPreview = ({ formData }) => {
           <h2>{formData.partnerName}</h2>
           <p>{formData.partnerContact}</p>
         </div>
+        <QuoteCode formData={formData} />
       </div>
     </div>
   );

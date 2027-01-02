@@ -230,7 +230,7 @@ function LandingPage() {
         <div className="section-container">
           <div className="section-header">
             <h2 className="font-heading">Made With the Flyer Maker</h2>
-            <p>Three real exports from one form, using the sample product.</p>
+            <p>Three real exports from one form, using the sample product. Add the coverage of a box, and the flyer and brochure carry a code customers scan to price their own room.</p>
           </div>
           
           <div className="portfolio-grid">

@@ -607,3 +607,43 @@ textarea.form-control {
   background: #b62324;
   color: #fff;
 }
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* On the printed sheets. Smaller than this and phones struggle to read it. */
+.quote-code {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  flex-shrink: 0;
+  color: #0d1117;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.quote-code img {
+  display: block;
+  width: 136px;
+  height: 136px;
+}
+
+.brochure-panel .quote-code {
+  margin: auto 0 0;
+}
+
+.flyer-footer:has(.quote-code) {
+  padding: 1rem 2rem;
+}

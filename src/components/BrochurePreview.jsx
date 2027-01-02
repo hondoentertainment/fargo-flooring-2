@@ -1,4 +1,5 @@
 import Photo from './Photo';
+import QuoteCode from './QuoteCode';
 import PartnerMark from './PartnerMark';
 import { specRows } from '../lib/product';
 import './BrochurePreview.css';
@@ -14,6 +15,7 @@ const BrochurePreview = ({ formData }) => {
           <h3>About this flooring</h3>
           <p>{formData.description}</p>
         </div>
+        <QuoteCode formData={formData} />
       </div>
 
       {/* Panel 2: Visuals */}
